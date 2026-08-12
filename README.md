@@ -72,7 +72,7 @@ salary_prediction_ml/
 ├── static/
 │   ├── style.css
 │   └── script.js
-│
+│ 
 ├── templates/
 │   └── index.html
 │

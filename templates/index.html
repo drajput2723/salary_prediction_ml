@@ -20,14 +20,14 @@
 
 <body>
 
-<div class="container">
+    <div class="container">
 
     <div class="card">
 
         <h1>💼 Salary Prediction System</h1>
 
         <p class="subtitle">
-            Predict Employee Salary using Machine Learning
+            Predict Employee Salary using Machine Learning          
         </p>
 
         <form id="salaryForm" action="/predict" method="POST">
@@ -120,6 +120,9 @@
 <p>
     📈 Yearly Salary
 </p>
+<h3>
+    ₹ {{ "{:,.2f}".format(yearly_salary) }}
+</h3>
 <hr>
 
 <p>
@@ -164,9 +167,7 @@
     <canvas id="salaryChart"></canvas>
 </div>
 
-<h3>
-    ₹ {{ "{:,.2f}".format(yearly_salary) }}
-</h3>
+
 
 </div>
 

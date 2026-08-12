@@ -3,6 +3,7 @@ import numpy as np
 
 #dataset load
 data = pd.read_csv("Clean_Salary_Data.csv")
+
 #First 5 rows
 print(data.head())
 #last 5 rows
@@ -29,6 +30,7 @@ print(data["Salary"].mean())
 #cleaning data
 data = data.dropna()
 data = data.drop_duplicates()
+
 #check again for missing values and duplicates
 print(data.shape)
 print(data.isnull().sum())
@@ -45,13 +47,13 @@ data["Education Level"] = data["Education Level"].str.strip().replace({
     "phD": "PhD"
 })
 
-# check - ab sirf 4 unique values honi chahiye
+# check - only 4 unique values should be there
 print(sorted(data["Education Level"].unique()))
 
 job_counts = data["Job Title"].value_counts()
 rare_jobs = job_counts[job_counts < 10].index
 data["Job Title"] = data["Job Title"].replace(rare_jobs, "Other")
-print(data["Job Title"].nunique())  # ab kaafi kam categories honi chahiye
+print(data["Job Title"].nunique())  # only a few categories should remain
 
 #preprocessing data
 
