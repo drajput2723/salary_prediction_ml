@@ -1,236 +1,222 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salary Predictor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F2F5FA; --ink:#12263A; --muted:#5B6B7C; --line:#D5DCE6;
+    --card:#FFFFFF; --money:#0F8B6D; --stamp:#E8A33D;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;overflow-x:hidden}
+  body{margin:0;background:var(--paper);color:var(--ink);overflow-x:hidden;
+       font-family:"IBM Plex Sans",system-ui,sans-serif;line-height:1.55}
+  h1,h2,h3{font-family:"Bricolage Grotesque","IBM Plex Sans",sans-serif;margin:0}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
 
-    <title>Salary Prediction System</title>
+  header{padding:22px 0;display:flex;justify-content:space-between;align-items:center}
+  .logo{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:20px}
+  .logo span{color:var(--money)}
+  nav a{margin-left:22px;color:var(--muted);text-decoration:none;font-size:15px}
+  nav a:hover,nav a:focus-visible{color:var(--ink);text-decoration:underline}
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:start;padding:36px 0 56px}
+  .hero > *{min-width:0}
+  .hero h1{font-size:clamp(34px,5vw,54px);line-height:1.05;font-weight:800;letter-spacing:-.02em}
+  .hero p.lead{color:var(--muted);font-size:18px;max-width:46ch;margin:18px 0 22px}
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
+  .points{list-style:none;margin:0 0 26px;padding:0;display:grid;gap:8px}
+  .points li{display:flex;gap:10px;align-items:baseline;color:var(--ink);font-size:15px}
+  .points li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--money);flex-shrink:0;transform:translateY(-1px)}
+  .points b{font-weight:600}
 
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px}
+  .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+  .row > *{min-width:0}
+  label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+  input,select{width:100%;max-width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;
+               font:inherit;background:#fff;color:var(--ink);margin-bottom:16px;
+               text-overflow:ellipsis;min-width:0}
+  input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--stamp);outline-offset:1px}
+  button{width:100%;padding:13px;border:0;border-radius:8px;background:var(--ink);color:#fff;
+         font:600 16px "IBM Plex Sans",sans-serif;cursor:pointer}
+  button:hover{background:#1c3a57}
 
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  /* Payslip */
+  .slip{background:var(--card);border:1px solid var(--line);border-radius:4px;
+        padding:26px 26px 22px;position:relative;scroll-margin-top:16px;min-width:0}
+  .slip::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:10px;
+        background:radial-gradient(circle at 8px 0,var(--paper) 7px,transparent 8px) 0 0/16px 10px repeat-x}
+  .slip-head{display:flex;justify-content:space-between;align-items:baseline;
+             border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:12px}
+  .slip-head h3{font-size:18px}
+  .slip-head small{color:var(--muted)}
+  .line{display:flex;justify-content:space-between;gap:16px;padding:6px 0;font-size:15px;
+        border-bottom:1px dashed var(--line)}
+  .line span:first-child{color:var(--muted);flex-shrink:0}
+  .line span:last-child{text-align:right;font-weight:500;min-width:0;overflow-wrap:anywhere}
+  .total{margin-top:16px;border-top:2px solid var(--ink);padding-top:14px}
+  .total .amt{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;
+              font-size:clamp(30px,4.5vw,44px);color:var(--money);line-height:1.1;overflow-wrap:anywhere}
+  .sub{color:var(--muted);font-size:14px;margin-top:4px}
+  .level{display:inline-block;margin-top:12px;padding:5px 12px;border:1px solid var(--line);
+         border-radius:999px;font-weight:600;font-size:14px}
+  .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px;
+           padding-top:14px;border-top:1px dashed var(--line)}
+  .metrics b{display:block;font-size:15px}
+  .metrics span{color:var(--muted);font-size:12.5px}
+  .empty{color:var(--muted);font-size:15px;margin:6px 0 0}
+  .stamp{position:absolute;right:20px;top:64px;border:2px solid var(--stamp);color:var(--stamp);
+         font:800 14px "Bricolage Grotesque",sans-serif;padding:3px 10px;border-radius:4px;
+         transform:rotate(-8deg);animation:stamp .35s ease-out;background:rgba(255,255,255,.85)}
+  @keyframes stamp{from{opacity:0;transform:rotate(-8deg) scale(1.6)}to{opacity:1;transform:rotate(-8deg) scale(1)}}
+  @media (prefers-reduced-motion:reduce){.stamp{animation:none}html{scroll-behavior:auto}}
 
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  section.how{padding:20px 0 40px}
+  section.how h2,section.about h2{font-size:28px;margin-bottom:22px}
+  .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+  .steps div{border-top:3px solid var(--ink);padding-top:14px}
+  .steps b{font-family:"Bricolage Grotesque",sans-serif;font-size:20px}
+  .steps p{color:var(--muted);margin:6px 0 0}
+
+  section.about{padding:10px 0 60px}
+  section.about p{color:var(--muted);max-width:70ch;margin:0 0 12px;font-size:16px}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  .tags span{padding:5px 12px;border:1px solid var(--line);background:var(--card);
+             border-radius:999px;font-size:14px;font-weight:500}
+
+  footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:14px}
+
+  @media (max-width:820px){
+    .hero{grid-template-columns:minmax(0,1fr);gap:36px}
+    .steps{grid-template-columns:minmax(0,1fr)}
+  }
+</style>
 </head>
-
 <body>
+<div class="wrap">
+  <header>
+    <div class="logo">Salary<span>Predictor</span></div>
+    <nav><a href="#predict">Predict</a><a href="#how">How it works</a><a href="#about">About</a></nav>
+  </header>
 
-    <div class="container">
+  <main>
+    <div class="hero" id="predict">
+      <div>
+        <h1>Know what your skills are worth.</h1>
+        <p class="lead">Enter your details and our machine learning model estimates your monthly and yearly salary in seconds.</p>
 
-    <div class="card">
+        <ul class="points">
+          <li><span><b>Instant result</b> in a single click</span></li>
+          <li><span><b>Salary level</b> from Low to Excellent</span></li>
+          <li><span><b>80.69% R² score</b> on test data</span></li>
+        </ul>
 
-        <h1>💼 Salary Prediction System</h1>
+        <form action="/predict#result" method="post">
+          <div class="row">
+            <div>
+              <label for="age">Age</label>
+              <input id="age" type="number" min="18" max="70" name="age" value="{{ age }}" required>
+            </div>
+            <div>
+              <label for="experience">Experience (years)</label>
+              <input id="experience" type="number" step="0.1" min="0" name="experience" value="{{ experience }}" required>
+            </div>
+          </div>
 
-        <p class="subtitle">
-            Predict Employee Salary using Machine Learning          
-        </p>
-
-        <form id="salaryForm" action="/predict" method="POST">
-
-        
-
-            <label>Age</label>
-
-            <input
-    type="number"
-    id="age"
-    name="age"
-    placeholder="Enter Age"
-    value="{{ age }}"
-    required>
-
-            <label>Gender</label>
-
-            <select name="gender">
-                {% for key,value in genders.items() %}
-                <option value="{{key}}" {% if key == selected_gender %}selected{% endif %}>
-    {{value}}
-</option>
+          <div class="row">
+            <div>
+              <label for="gender">Gender</label>
+              <select id="gender" name="gender">
+                {% for id, name in genders.items() %}
+                <option value="{{ id }}" {% if id == selected_gender %}selected{% endif %}>{{ name }}</option>
                 {% endfor %}
-            </select>
-
-            <label>Education</label>
-
-            <select name="education">
-                {% for key,value in educations.items() %}
-                <option value="{{key}}" {% if key == selected_education %}selected{% endif %}>
-    {{value}}
-</option>
+              </select>
+            </div>
+            <div>
+              <label for="education">Education</label>
+              <select id="education" name="education">
+                {% for id, name in educations.items() %}
+                <option value="{{ id }}" {% if id == selected_education %}selected{% endif %}>{{ name }}</option>
                 {% endfor %}
-            </select>
+              </select>
+            </div>
+          </div>
 
-            <label>Job Title</label>
+          <label for="job">Job title</label>
+          <select id="job" name="job">
+            {% for id, name in jobs.items() %}
+            <option value="{{ id }}" {% if id == selected_job %}selected{% endif %}>{{ name }}</option>
+            {% endfor %}
+          </select>
 
-            <select name="job">
-                {% for key,value in jobs.items() %}
-                <option value="{{key}}" {% if key == selected_job %}selected{% endif %}>
-    {{value}}
-</option>
-                {% endfor %}
-            </select>
-
-            <label>Years of Experience</label>
-
-            <input
-       type="number"
-       id="experience"
-       step="0.1"
-       name="experience"
-       placeholder="Enter Experience"
-       value="{{ experience }}"
-       required>
-
-            <button type="submit" id="predictBtn">
-    🔮 Predict Salary
-</button>
-            <button type="reset" class="reset-btn">
-              🔄 Reset Form  
-            </button>
-
+          <button type="submit">Predict my salary</button>
         </form>
+      </div>
+
+      <!-- Result as a payslip -->
+      <div class="slip" id="result" aria-live="polite">
+        <div class="slip-head"><h3>Estimated salary slip</h3><small>Model estimate</small></div>
 
         {% if prediction %}
+          <div class="line"><span>Age</span><span>{{ age|int }} yrs</span></div>
+          <div class="line"><span>Experience</span><span>{{ experience }} yrs</span></div>
+          <div class="line"><span>Gender</span><span>{{ genders[selected_gender] }}</span></div>
+          <div class="line"><span>Education</span><span>{{ educations[selected_education] }}</span></div>
+          <div class="line"><span>Job title</span><span>{{ jobs[selected_job] }}</span></div>
 
-<div class="result">
+          <div class="total">
+            <div class="sub">Monthly salary</div>
+            <div class="amt">₹ {{ "{:,.0f}".format(monthly_salary) }}</div>
+            <div class="sub">Yearly: ₹ {{ "{:,.0f}".format(yearly_salary) }}</div>
+            <span class="level">{{ salary_level }}</span>
+          </div>
 
-    <h2>💰 Predicted Salary</h2>
-
-    <h1>₹ {{ "{:,.2f}".format(prediction) }}</h1>
-
-    <hr>
-
-    <p>
-
-        📅 Monthly Salary
-
-    </p>
-
-    <h3>
-
-        ₹ {{ "{:,.2f}".format(monthly_salary) }}
-
-    </h3>
-    <hr>
-
-<p>
-    📈 Yearly Salary
-</p>
-<h3>
-    ₹ {{ "{:,.2f}".format(yearly_salary) }}
-</h3>
-<hr>
-
-<p>
-    🏆 Salary Level
-</p>
-
-<h3>
-    {{ salary_level }}
-</h3>
-<hr>
-
-<h2>📊 Model Performance</h2>
-
-<table class="performance-table">
-
-    <tr>
-        <th>Metric</th>
-        <th>Value</th>
-    </tr>
-
-    <tr>
-        <td>R² Score</td>
-        <td>{{ r2_score_value }}</td>
-    </tr>
-
-    <tr>
-        <td>MAE</td>
-        <td>{{ mae_value }}</td>
-    </tr>
-
-    <tr>
-        <td>RMSE</td>
-        <td>{{ rmse_value }}</td>
-    </tr>
-
-</table>
-<hr>
-
-<h2>📊 Salary Comparison Chart</h2>
-
-<div class="chart-container">
-    <canvas id="salaryChart"></canvas>
-</div>
-
-
-
-</div>
-
-{% endif %}
-
+          <div class="metrics">
+            <div><b>{{ r2_score_value }}</b><span>R² score</span></div>
+            <div><b>{{ mae_value }}</b><span>MAE</span></div>
+            <div><b>{{ rmse_value }}</b><span>RMSE</span></div>
+          </div>
+          <div class="stamp">PREDICTED</div>
+        {% else %}
+          <div class="line"><span>Age</span><span>—</span></div>
+          <div class="line"><span>Experience</span><span>—</span></div>
+          <div class="line"><span>Gender</span><span>—</span></div>
+          <div class="line"><span>Education</span><span>—</span></div>
+          <div class="line"><span>Job title</span><span>—</span></div>
+          <div class="total">
+            <div class="sub">Monthly salary</div>
+            <div class="amt" style="color:var(--line)">₹ —</div>
+            <p class="empty">Fill in the form and your estimate appears here.</p>
+          </div>
+        {% endif %}
+      </div>
     </div>
 
+    <section class="how" id="how">
+      <h2>How it works</h2>
+      <div class="steps">
+        <div><b>Enter your details</b><p>Add your age, experience, education and job title.</p></div>
+        <div><b>Model runs</b><p>A trained regression model compares you with thousands of salary records.</p></div>
+        <div><b>Get your estimate</b><p>See your predicted monthly and yearly salary instantly.</p></div>
+      </div>
+    </section>
+
+    <section class="about" id="about">
+      <h2>About the model</h2>
+      <p>This tool uses a machine learning model trained on historical salary data. It predicts a monthly salary, and the yearly figure is that amount multiplied by 12.</p>
+      <p>The model looks at these inputs:</p>
+      <div class="tags">
+        <span>Age</span><span>Experience</span><span>Gender</span><span>Education</span><span>Job title</span>
+      </div>
+    </section>
+  </main>
+
+  <footer>Built with Python, scikit-learn and Flask. Predictions are estimates, not offers.</footer>
 </div>
-
-<script src="{{ url_for('static', filename='script.js') }}"></script>
-
-// ...existing code...
-<script>
-
-const ctx = document.getElementById('salaryChart');
-
-if (ctx) {
-    new Chart(ctx, {
-        type: 'bar',
-        data: {
-            labels: ['Monthly Salary', 'Yearly Salary'],
-            datasets: [{
-                label: 'Salary',
-                data: [
-                    Number("{{ monthly_salary|default(0) }}"),
-                    Number("{{ yearly_salary|default(0) }}")
-                ],
-                backgroundColor: [
-                    '#36A2EB',
-                    '#4BC0C0'
-                ],
-                borderColor: [
-                    '#1E88E5',
-                    '#009688'
-                ],
-                borderWidth: 2,
-                borderRadius: 10
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-
-            plugins: {
-                legend: {
-                    display: false
-                },
-                title: {
-                    display: true,
-                    text: 'Monthly vs Yearly Salary'
-                }
-            },
-
-            scales: {
-                y: {
-                    beginAtZero: true
-                }
-            }
-        }
-    });
-}
-</script>
-
 </body>
-
 </html>

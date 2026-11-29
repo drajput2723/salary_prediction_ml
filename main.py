@@ -136,7 +136,7 @@ plt.scatter(y_test, y_pred)
 plt.xlabel("Actual Salary")
 plt.ylabel("Predicted Salary")
 plt.title("Actual vs Predicted Salary")
-
+     
 plt.show()
 
 #save model
